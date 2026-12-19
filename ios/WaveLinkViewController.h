@@ -23,5 +23,7 @@
     UILabel *_statusLabel;
     UILabel *_serverLabel;
     UIButton *_toggleButton;
+    UILabel *_hintLabel;
 }
+- (void)togglePlayback;
 @end

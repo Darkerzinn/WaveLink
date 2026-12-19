@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10091e">
-  <meta name="description" content="WaveLink — áudio local do PC Windows para iPod touch, com descoberta automática. Beta para iOS legado.">
+  <meta name="description" content="WaveLink — áudio local do PC Windows para iPod touch, com descoberta automática e opção de IP manual. Beta para iOS legado.">
   <meta property="og:title" content="WaveLink — áudio local, em sintonia">
-  <meta property="og:description" content="Servidor Python no PC. Cliente nativo no iPod touch. Descoberta automática na rede local.">
+  <meta property="og:description" content="Servidor Python no PC. Cliente nativo no iPod touch. Descoberta automática e conexão manual na rede local.">
   <meta property="og:image" content="https://darkerzinn.github.io/WaveLink/assets/wavelink_wavefield.png">
   <title>WaveLink — Som local, em sintonia</title>
   <link rel="icon" type="image/png" href="repo/CydiaIcon.png">
@@ -56,13 +56,13 @@
   <main>
     <section class="hero section-shell" id="top">
       <div class="hero-copy">
-        <div class="release-pill"><span class="pulse"></span><span data-i18n="betaBadge">BETA · BUILD 0.1.0-3</span></div>
+        <div class="release-pill"><span class="pulse"></span><span data-i18n="betaBadge">BETA · BUILD 0.1.0-4</span></div>
         <p class="eyebrow" data-i18n="heroEyebrow">ÁUDIO LOCAL. DESCOBERTA AUTOMÁTICA.</p>
         <h1>
           <span data-i18n="heroTitleA">O som do seu PC,</span>
           <span class="gradient-text" data-i18n="heroTitleB">no seu iPod.</span>
         </h1>
-        <p class="hero-description" data-i18n="heroDescription">Um servidor Python no Windows transmite áudio pela rede local para um cliente nativo no iPod touch. Sem endereço IP para digitar: o WaveLink encontra o servidor automaticamente.</p>
+        <p class="hero-description" data-i18n="heroDescription">Um servidor Python no Windows transmite áudio pela rede local para um cliente nativo no iPod touch, com descoberta automática e opção de IP/porta manual.</p>
         <div class="hero-actions">
           <a class="button button-primary" id="heroCydia" href="#install">
             <span data-i18n="heroCta">Adicionar fonte no Cydia</span>
@@ -81,10 +81,10 @@
         <div class="visual-aura"></div>
         <div class="visual-frame">
           <img src="assets/wavelink_wavefield.png" width="1600" height="900" alt="Arte abstrata de ondas de áudio em gradiente violeta." data-i18n-alt="heroAlt">
-          <div class="visual-overlay-top"><span class="visual-live"><i></i><span data-i18n="visualLocal">REDE LOCAL</span></span><span class="visual-version">0.1.0-3</span></div>
+          <div class="visual-overlay-top"><span class="visual-live"><i></i><span data-i18n="visualLocal">REDE LOCAL</span></span><span class="visual-version">0.1.0-4</span></div>
           <div class="visual-caption"><span data-i18n="visualCaption">PC WINDOWS <b>→</b> IPOD TOUCH</span><span class="visual-caption-line"></span></div>
         </div>
-        <div class="floating-chip chip-discovery"><span class="chip-icon">⌁</span><span><b data-i18n="chipDiscoveryTitle">Auto descoberta</b><small data-i18n="chipDiscoveryText">Sem configurar IP</small></span></div>
+        <div class="floating-chip chip-discovery"><span class="chip-icon">⌁</span><span><b data-i18n="chipDiscoveryTitle">Auto descoberta</b><small data-i18n="chipDiscoveryText">IP manual como alternativa</small></span></div>
         <div class="floating-chip chip-native"><span class="chip-wave">▂▅▇</span><span><b data-i18n="chipNativeTitle">Cliente nativo</b><small data-i18n="chipNativeText">UIKit + Core Audio</small></span></div>
       </div>
       <div class="hero-bottomline"><span data-i18n="heroFoot">FEITO PARA A REDE LOCAL · PROTOCOLO WAVELINK</span><span class="bottomline-right">01 <i></i> 04</span></div>
@@ -109,13 +109,13 @@
         <article class="feature-card">
           <div class="feature-icon icon-scan"><span></span><span></span><span></span></div>
           <h3 data-i18n="featureOneTitle">Encontra sozinho</h3>
-          <p data-i18n="featureOneText">A descoberta multicast procura um servidor WaveLink na mesma rede. Sem IP manual ou serviço de nuvem.</p>
+          <p data-i18n="featureOneText">A descoberta multicast procura um servidor WaveLink na mesma rede; Ajustes também permite informar IPv4 e porta manualmente, sem serviço de nuvem.</p>
           <span class="card-index">01 / DISCOVERY</span>
         </article>
         <article class="feature-card">
           <div class="feature-icon icon-python">Py</div>
           <h3 data-i18n="featureTwoTitle">Servidor Python</h3>
-          <p data-i18n="featureTwoText">No Windows, o loopback WASAPI captura a saída do PC e envia PCM mono pela rede local.</p>
+          <p data-i18n="featureTwoText">O servidor Windows oferece captura loopback WASAPI e envio de PCM mono; a captura real ainda precisa de teste.</p>
           <span class="card-index">02 / WINDOWS</span>
         </article>
         <article class="feature-card">
@@ -138,14 +138,14 @@
             <button id="copySource" type="button" data-i18n="copyButton">Copiar</button>
           </div>
           <p class="copy-feedback" id="copyFeedback" aria-live="polite"></p>
-          <a class="text-link" id="downloadDeb" href="repo/org.wavelink.legacy_0.1.0-3+debug_iphoneos-arm.deb" download>
+          <a class="text-link" id="downloadDeb" href="repo/org.wavelink.legacy_0.1.0-4+debug_iphoneos-arm.deb" download>
             <span data-i18n="downloadDeb">Baixar pacote .deb (opcional)</span><span aria-hidden="true">↓</span>
           </a>
         </div>
         <div class="install-steps">
-          <div class="steps-head"><span class="steps-label" data-i18n="stepsLabel">3 PASSOS · SEM IP MANUAL</span><span class="steps-orbit">◌</span></div>
+          <div class="steps-head"><span class="steps-label" data-i18n="stepsLabel">3 PASSOS · DESCOBERTA + IP MANUAL</span><span class="steps-orbit">◌</span></div>
           <article class="step-item"><span class="step-number">01</span><div><h3 data-i18n="stepOneTitle">Adicione a fonte</h3><p data-i18n="stepOneText">Toque em “Adicionar no Cydia” neste site, usando o iPod.</p></div></article>
-          <article class="step-item"><span class="step-number">02</span><div><h3 data-i18n="stepTwoTitle">Instale o beta</h3><p data-i18n="stepTwoText">Atualize as fontes e instale WaveLink 0.1.0-3+debug.</p></div></article>
+          <article class="step-item"><span class="step-number">02</span><div><h3 data-i18n="stepTwoTitle">Instale o beta</h3><p data-i18n="stepTwoText">Atualize as fontes e instale WaveLink 0.1.0-4+debug.</p></div></article>
           <article class="step-item"><span class="step-number">03</span><div><h3 data-i18n="stepThreeTitle">Conecte ao PC</h3><p data-i18n="stepThreeText">Inicie o servidor Python no Windows e toque em encontrar/reproduzir no iPod.</p></div></article>
           <a class="button button-primary install-button" id="installCydia" href="#install"><span data-i18n="installButton">Adicionar no Cydia</span><span class="button-arrow" aria-hidden="true">↗</span></a>
         </div>
@@ -158,10 +158,15 @@
         <div class="beta-copy">
           <p class="eyebrow" data-i18n="betaEyebrow">TRANSPARÊNCIA DE BETA</p>
           <h2 data-i18n="betaTitle">Compilado para o dispositivo. Ainda falta testar no dispositivo.</h2>
-          <p data-i18n="betaText">O binário ARMv7 declara mínimo iOS 9.0; o pacote Cydia exige firmware 9.3 ou superior. Ainda não houve instalação física no iPod, captura WASAPI real ou teste de áudio de ponta a ponta.</p>
-          <div class="beta-tags"><span data-i18n="betaTagOne">✓ Mach-O ARMv7 verificado</span><span data-i18n="betaTagTwo">✓ Feed Cydia preparado</span><span class="beta-tag-pending" data-i18n="betaTagThree">○ Teste físico pendente</span></div>
+          <p data-i18n="betaText">O binário ARMv7 declara mínimo iOS 9.0; o pacote Cydia exige firmware 9.3 ou superior. Uso em iPod físico e captura WASAPI real no Windows ainda não foram testados; reprodução ponta a ponta segue pendente.</p>
+          <div class="beta-tags"><span data-i18n="betaTagOne">✓ Mach-O ARMv7 verificado</span><span data-i18n="betaTagTwo">✓ Beta 0.1.0-4 no feed</span><span class="beta-tag-pending" data-i18n="betaTagThree">○ Teste físico pendente</span></div>
         </div>
-        <div class="beta-side"><span data-i18n="betaSideLabel">CANAL ATUAL</span><strong>BETA</strong><small>0.1.0-3+debug</small></div>
+        <div class="beta-side"><span data-i18n="betaSideLabel">CANAL ATUAL</span><strong>BETA</strong><small>0.1.0-4+debug</small></div>
+      </div>
+      <div class="release-notes">
+        <h3 data-i18n="releaseNotesTitle">Notas de release · beta 0.1.0-4+debug</h3>
+        <p data-i18n="releaseNoteFeature">Interface nativa ajustada para o iPod touch de 4 polegadas; nova aba Ajustes com IPv4/porta manual e descoberta automática como opção.</p>
+        <p class="release-test-status" data-i18n="releaseNoteTests">Ainda não testado em iPod físico nem com captura WASAPI real no Windows; reprodução de ponta a ponta também está pendente.</p>
       </div>
       <div class="release-policy"><span class="policy-star">✦</span><p data-i18n="releasePolicy">Todas as próximas atualizações permanecem beta até Carlos autorizar explicitamente uma release estável.</p></div>
     </section>

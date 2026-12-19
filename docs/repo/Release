@@ -2,11 +2,11 @@ Origin: WaveLink
 Label: WaveLink Beta
 Suite: beta
 Codename: beta
-Description: WaveLink local beta repository (untested on physical device)
+Description: WaveLink beta (physical iPod and real Windows WASAPI capture untested)
 Architectures: iphoneos-arm
 Components: main
 X-Channel: beta
 SHA256:
- 65b94aed3b46e15184aafaa9575d55aa5b457a2830d3a68eac8ba7d82e51c97c      505 Packages
- 21f48635e95d1edc99ec32f3fd6aee61f7392f2f10145a4cdef04d79e3e3bb8e      361 Packages.gz
- 6ddb26e0a425f7076bb3758dd39b0d2e351eacec3e0f9c2c5db3db5b1e03d566      415 Packages.bz2
+ 1c490d1d3f4809265f31fa4fc4cf056f34c16bd4564ab5a63629a5e01731c253     1011 Packages
+ a0c1c9dee0999e5a7d2b911b8bd763e184216453a7aaab4640df18d8003d5301      478 Packages.gz
+ f331e2b5e4d4e40bb53fce8dc6d2bc0f3c21ba40599ce48c5ea3bf3d704f3f4c      568 Packages.bz2

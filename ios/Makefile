@@ -8,7 +8,7 @@ TARGET_PRIVATE_FRAMEWORK_PATH = $(THEOS)/sdks/iPhoneOS16.5.sdk/System/Library/Fr
 include $(THEOS)/makefiles/common.mk
 
 APPLICATION_NAME = WaveLink
-WaveLink_FILES = main.m WaveLinkAppDelegate.m WaveLinkViewController.m
+WaveLink_FILES = main.m WaveLinkAppDelegate.m WaveLinkViewController.m WaveLinkSettingsViewController.m
 WaveLink_FRAMEWORKS = UIKit AudioToolbox AVFoundation
 WaveLink_CFLAGS = -fobjc-arc -fblocks -Wall -Wextra -F$(SYSROOT)/System/Library/Frameworks
 WaveLink_LDFLAGS = -F$(SYSROOT)/System/Library/Frameworks

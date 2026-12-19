@@ -84,53 +84,36 @@ static void WaveLinkAudioCallback(void *userData,
 - (void)viewDidLoad
 {
     [super viewDidLoad];
+    self.title = @"WaveLink";
     self.view.backgroundColor = [UIColor colorWithRed:0.055 green:0.075 blue:0.12 alpha:1.0];
-
-    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(24, 70,
-        self.view.bounds.size.width - 48, 48)];
-    title.text = @"WaveLink";
-    title.textColor = [UIColor whiteColor];
-    title.font = [UIFont boldSystemFontOfSize:34.0];
-    title.textAlignment = NSTextAlignmentCenter;
+    CGFloat width = self.view.bounds.size.width;
+    CGFloat height = self.view.bounds.size.height;
+    CGFloat margin = 22.0;
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.10, width-2*margin, 44)];
+    title.text = @"WaveLink"; title.textColor = [UIColor whiteColor];
+    title.font = [UIFont boldSystemFontOfSize:32.0]; title.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:title];
-
-    _statusLabel = [[UILabel alloc] initWithFrame:CGRectMake(28, 155,
-        self.view.bounds.size.width - 56, 58)];
+    _statusLabel = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.25, width-2*margin, 72)];
     _statusLabel.text = @"Pronto para procurar o servidor na rede local.";
     _statusLabel.textColor = [UIColor colorWithRed:0.72 green:0.82 blue:0.95 alpha:1.0];
-    _statusLabel.font = [UIFont systemFontOfSize:18.0];
-    _statusLabel.textAlignment = NSTextAlignmentCenter;
-    _statusLabel.numberOfLines = 0;
-    [self.view addSubview:_statusLabel];
-
-    _serverLabel = [[UILabel alloc] initWithFrame:CGRectMake(28, 235,
-        self.view.bounds.size.width - 56, 64)];
-    _serverLabel.text = @"Nenhum servidor conectado";
-    _serverLabel.textColor = [UIColor whiteColor];
-    _serverLabel.font = [UIFont systemFontOfSize:16.0];
-    _serverLabel.textAlignment = NSTextAlignmentCenter;
-    _serverLabel.numberOfLines = 2;
-    [self.view addSubview:_serverLabel];
-
+    _statusLabel.font = [UIFont systemFontOfSize:17.0]; _statusLabel.textAlignment = NSTextAlignmentCenter;
+    _statusLabel.numberOfLines = 0; [self.view addSubview:_statusLabel];
+    _serverLabel = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.43, width-2*margin, 66)];
+    _serverLabel.text = @"Nenhum servidor conectado"; _serverLabel.textColor = [UIColor whiteColor];
+    _serverLabel.font = [UIFont systemFontOfSize:16.0]; _serverLabel.textAlignment = NSTextAlignmentCenter;
+    _serverLabel.numberOfLines = 2; [self.view addSubview:_serverLabel];
     _toggleButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    _toggleButton.frame = CGRectMake(40, 340, self.view.bounds.size.width - 80, 54);
-    _toggleButton.backgroundColor = [UIColor colorWithRed:0.22 green:0.48 blue:0.88 alpha:1.0];
-    _toggleButton.layer.cornerRadius = 10.0;
-    [_toggleButton setTitle:@"Encontrar e reproduzir" forState:UIControlStateNormal];
+    _toggleButton.frame = CGRectMake(30, height*0.64, width-60, 54);
+    _toggleButton.backgroundColor = [UIColor colorWithRed:0.48 green:0.27 blue:0.85 alpha:1.0];
+    _toggleButton.layer.cornerRadius = 10.0; [_toggleButton setTitle:@"Conectar" forState:UIControlStateNormal];
     [_toggleButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
     _toggleButton.titleLabel.font = [UIFont boldSystemFontOfSize:18.0];
-    [_toggleButton addTarget:self action:@selector(togglePlayback)
-            forControlEvents:UIControlEventTouchUpInside];
+    [_toggleButton addTarget:self action:@selector(togglePlayback) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:_toggleButton];
-
-    UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(30, 420,
-        self.view.bounds.size.width - 60, 70)];
-    hint.text = @"O WaveLink procura automaticamente um servidor WaveLink na mesma LAN. O servidor SoundWire original não é compatível.";
-    hint.textColor = [UIColor colorWithWhite:0.66 alpha:1.0];
-    hint.font = [UIFont systemFontOfSize:13.0];
-    hint.textAlignment = NSTextAlignmentCenter;
-    hint.numberOfLines = 0;
-    [self.view addSubview:hint];
+    _hintLabel = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.77, width-2*margin, height*0.13)];
+    _hintLabel.text = @"Configure o servidor na aba Ajustes. O áudio usa UDP e PCM mono 44,1 kHz.";
+    _hintLabel.textColor = [UIColor colorWithWhite:0.66 alpha:1.0]; _hintLabel.font = [UIFont systemFontOfSize:13.0];
+    _hintLabel.textAlignment = NSTextAlignmentCenter; _hintLabel.numberOfLines = 0; [self.view addSubview:_hintLabel];
 }
 
 - (BOOL)isStopping
@@ -168,7 +151,7 @@ static void WaveLinkAudioCallback(void *userData,
     pthread_mutex_unlock(&_stateMutex);
 
     [_toggleButton setTitle:@"Parar" forState:UIControlStateNormal];
-    [self setStatus:@"Procurando automaticamente…" server:@"Nenhum servidor conectado"];
+    [self setStatus:@"Iniciando conexão…" server:@"Nenhum servidor conectado"] ;
 
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         [self runDiscoveryAndPlayback];
@@ -387,30 +370,43 @@ static void WaveLinkAudioCallback(void *userData,
         [self setStatus:@"Não foi possível abrir o socket UDP." server:@""];
         goto finished;
     }
-
     while (![self isStopping]) {
-        struct sockaddr_in serverAddress;
-        NSString *serverName = nil;
-        [self setStatus:@"Procurando servidor WaveLink na rede…"
-                 server:@"A descoberta usa multicast IPv4 na LAN."];
-
-        if (![self discoverOnSocket:socketFD address:&serverAddress
-                         serverName:&serverName]) {
-            [NSThread sleepForTimeInterval:0.5];
-            continue;
+        NSUserDefaults *prefs = [NSUserDefaults standardUserDefaults];
+        BOOL discovery = [prefs objectForKey:@"WaveLinkDiscoveryEnabled"] ? [prefs boolForKey:@"WaveLinkDiscoveryEnabled"] : YES;
+        NSString *manualIP = [prefs stringForKey:@"WaveLinkManualIP"] ?: @"";
+        NSString *portText = [prefs stringForKey:@"WaveLinkManualPort"] ?: @"49771";
+        unsigned long manualPort = strtoul(portText.UTF8String, NULL, 10);
+        if (manualPort == 0 || manualPort > 65535) manualPort = WAVELINK_DATA_PORT;
+        struct sockaddr_in serverAddress; NSString *serverName = nil;
+        BOOL found = NO;
+        if (discovery) {
+            [self setStatus:@"Procurando via multicast…" server:@"Se não responder, será usado o IPv4 manual configurado."];
+            struct timeval deadline; gettimeofday(&deadline, NULL);
+            deadline.tv_sec += 3;
+            while (![self isStopping]) {
+                struct timeval now; gettimeofday(&now, NULL);
+                if (now.tv_sec >= deadline.tv_sec) break;
+                if ([self discoverOnSocket:socketFD address:&serverAddress serverName:&serverName]) { found = YES; break; }
+            }
         }
-
+        if (!found && manualIP.length) {
+            struct in_addr parsed;
+            if (inet_pton(AF_INET, manualIP.UTF8String, &parsed) == 1) {
+                memset(&serverAddress, 0, sizeof(serverAddress));
+                serverAddress.sin_family = AF_INET; serverAddress.sin_port = htons((uint16_t)manualPort);
+                serverAddress.sin_addr = parsed; serverName = @"Servidor manual"; found = YES;
+                [self setStatus:@"Tentando conexão manual…" server:[NSString stringWithFormat:@"%@:%lu", manualIP, manualPort]];
+            }
+        }
+        if (!found) {
+            [self setStatus:discovery ? @"Servidor não encontrado; nova tentativa em breve…" : @"Informe um IPv4 válido em Ajustes para conectar manualmente." server:@""];
+            [NSThread sleepForTimeInterval:1.0]; continue;
+        }
         char addressText[INET_ADDRSTRLEN];
-        const char *converted = inet_ntop(AF_INET, &serverAddress.sin_addr,
-                                          addressText, sizeof(addressText));
-        NSString *ipText = converted != NULL ?
-            [NSString stringWithUTF8String:converted] : @"IPv4";
-        NSString *display = [NSString stringWithFormat:@"%@ — %@:%u",
-            serverName.length > 0 ? serverName : @"WaveLink server",
-            ipText, (unsigned int)ntohs(serverAddress.sin_port)];
-        [self setStatus:@"Servidor encontrado; iniciando recepção PCM mono 44,1 kHz…"
-                 server:display];
-
+        const char *converted = inet_ntop(AF_INET, &serverAddress.sin_addr, addressText, sizeof(addressText));
+        NSString *ipText = converted ? [NSString stringWithUTF8String:converted] : @"IPv4";
+        NSString *display = [NSString stringWithFormat:@"%@ — %@:%u", serverName.length ? serverName : @"WaveLink server", ipText, (unsigned int)ntohs(serverAddress.sin_port)];
+        [self setStatus:@"Servidor encontrado; iniciando recepção PCM mono 44,1 kHz…" server:display];
         pthread_mutex_lock(&_audioMutex);
         _hasSequence = 0;
         pthread_mutex_unlock(&_audioMutex);
@@ -504,7 +500,7 @@ finished:
     _stopping = 0;
     pthread_mutex_unlock(&_stateMutex);
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self->_toggleButton setTitle:@"Encontrar e reproduzir"
+        [self->_toggleButton setTitle:@"Conectar"
                              forState:UIControlStateNormal];
         if (self->_statusLabel.text.length == 0 ||
             [self->_statusLabel.text isEqualToString:@"Parando a recepção…"]) {

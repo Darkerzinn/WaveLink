@@ -12,80 +12,170 @@ from protocol import (AUDIO_HEADER, DATA_PORT, DISCOVERY_GROUP, DISCOVERY_PORT,
 from registry import SubscriberRegistry
 
 
-def list_devices():
+def _import_audio_api():
     try:
-        import sounddevice as sd
+        import pyaudiowpatch as pyaudio
     except ImportError as exc:
-        raise RuntimeError("Install dependencies with: python -m pip install -r requirements.txt") from exc
-    for index, device in enumerate(sd.query_devices()):
-        if device.get("max_output_channels", 0) > 0:
-            print(f"{index}: {device['name']} (outputs={device['max_output_channels']}, rate={device['default_samplerate']})")
+        raise RuntimeError(
+            "Install dependencies with: python -m pip install -r requirements.txt"
+        ) from exc
+    return pyaudio
+
+
+def get_wasapi_output_devices():
+    """Return output devices as data, suitable for both CLI and GUI consumers."""
+    pyaudio = _import_audio_api()
+    with pyaudio.PyAudio() as audio:
+        try:
+            wasapi = audio.get_host_api_info_by_type(pyaudio.paWASAPI)
+        except OSError as exc:
+            raise RuntimeError(f"WASAPI is unavailable: {exc}") from exc
+
+        found = []
+        devices = audio.get_device_info_generator_by_host_api(
+            host_api_index=wasapi["index"]
+        )
+        for device in devices:
+            outputs = int(device.get("maxOutputChannels", 0))
+            if outputs > 0:
+                found.append({"index": int(device["index"]),
+                              "name": str(device["name"]),
+                              "channels": outputs,
+                              "rate": int(device["defaultSampleRate"])})
+        return found
+
+
+def list_devices():
+    devices = get_wasapi_output_devices()
+    for device in devices:
+        print(f"{device['index']}: {device['name']} "
+              f"(WASAPI outputs={device['channels']}, rate={device['rate']})")
+    if not devices:
+        print("No WASAPI output devices found")
 
 
 class WasapiLoopback:
-    """Capture WASAPI render audio; no synthetic/fallback samples are generated."""
+    """Capture a real WASAPI loopback input device; never synthesize audio."""
+
     def __init__(self, device=None, channels=None):
+        pyaudio = _import_audio_api()
         try:
-            import sounddevice as sd
             import numpy as np
         except ImportError as exc:
-            raise RuntimeError("Audio capture requires sounddevice and numpy; install requirements.txt") from exc
-        if not hasattr(sd, "WasapiSettings"):
-            raise RuntimeError("WASAPI loopback is available only on Windows with PortAudio WASAPI")
-        self.sd, self.np = sd, np
-        devices = sd.query_devices()
-        if device is None:
-            candidates = [i for i, d in enumerate(devices) if d.get("max_output_channels", 0) > 0]
-            if not candidates:
-                raise RuntimeError("No audio output device found")
-            device = candidates[0]
-        info = sd.query_devices(device)
-        if info.get("max_output_channels", 0) < 1:
-            raise RuntimeError("Selected device has no output channels for loopback")
-        self.channels = min(channels or info["max_output_channels"], info["max_output_channels"])
-        self.rate = int(info["default_samplerate"])
-        self.queue = queue.Queue(maxsize=64)
-        self._pending = np.empty(0, dtype=np.float32)
-        self._lock = threading.Lock()
-        self.stream = sd.InputStream(device=device, samplerate=self.rate,
-                                     channels=self.channels, dtype="float32",
-                                     blocksize=0, extra_settings=sd.WasapiSettings(loopback=True),
-                                     callback=self._callback)
+            raise RuntimeError(
+                "Audio conversion requires numpy; install requirements.txt"
+            ) from exc
 
-    def _callback(self, indata, frames, time_info, status):
+        if channels is not None and channels < 1:
+            raise ValueError("channels must be a positive integer")
+
+        self.pyaudio = pyaudio
+        self.np = np
+        self.audio = pyaudio.PyAudio()
+        self.stream = None
+
+        try:
+            wasapi = self.audio.get_host_api_info_by_type(pyaudio.paWASAPI)
+            wasapi_index = int(wasapi["index"])
+            if device is None:
+                loopback_info = self.audio.get_default_wasapi_loopback()
+            else:
+                requested = self.audio.get_device_info_by_index(device)
+                if not requested.get("isLoopbackDevice") and int(requested["hostApi"]) != wasapi_index:
+                    raise ValueError(
+                        "--device must be a WASAPI output device listed by --list-devices"
+                    )
+                loopback_info = self.audio.get_wasapi_loopback_analogue_by_index(device)
+
+            if not loopback_info.get("isLoopbackDevice"):
+                raise RuntimeError("The selected WASAPI device is not a loopback input")
+
+            available_channels = int(loopback_info.get("maxInputChannels", 0))
+            if available_channels < 1:
+                raise RuntimeError("The WASAPI loopback device has no input channels")
+
+            self.device_index = int(loopback_info["index"])
+            self.device_name = str(loopback_info["name"])
+            self.channels = min(channels or available_channels, available_channels)
+            self.rate = int(loopback_info["defaultSampleRate"])
+            if self.rate < 1:
+                raise RuntimeError("The WASAPI loopback device reported an invalid sample rate")
+
+            self.queue = queue.Queue(maxsize=64)
+            self._pending = np.empty(0, dtype=np.int16)
+            self._lock = threading.Lock()
+            self.stream = self.audio.open(
+                format=pyaudio.paInt16,
+                channels=self.channels,
+                rate=self.rate,
+                input=True,
+                input_device_index=self.device_index,
+                frames_per_buffer=FRAMES_PER_PACKET,
+                start=False,
+                stream_callback=self._callback,
+            )
+        except BaseException:
+            self.audio.terminate()
+            raise
+
+    def _callback(self, in_data, frame_count, time_info, status):
         if status:
-            # Audio callback status is diagnostic; never substitute fabricated audio.
             print(f"WASAPI capture status: {status}")
-        np = self.np
-        mono = np.asarray(indata, dtype=np.float32).mean(axis=1)
-        if self.rate != SAMPLE_RATE and len(mono):
-            count = max(1, round(len(mono) * SAMPLE_RATE / self.rate))
-            old_x = np.arange(len(mono), dtype=np.float64)
-            new_x = np.arange(count, dtype=np.float64) * self.rate / SAMPLE_RATE
-            mono = np.interp(new_x, old_x, mono).astype(np.float32)
-        # Clamp before conversion, then serialize signed PCM little-endian.
-        samples = (np.clip(mono, -1.0, 1.0) * 32767.0).astype("<i2")
-        with self._lock:
-            self._pending = np.concatenate((self._pending, samples))
-            while len(self._pending) >= FRAMES_PER_PACKET:
-                block = self._pending[:FRAMES_PER_PACKET].tobytes()
-                self._pending = self._pending[FRAMES_PER_PACKET:]
-                try:
-                    self.queue.put_nowait(block)
-                except queue.Full:
-                    # Drop the oldest queued block to bound latency under load.
-                    try:
-                        self.queue.get_nowait()
-                        self.queue.put_nowait(block)
-                    except queue.Empty:
-                        pass
+        if in_data:
+            try:
+                np = self.np
+                interleaved = np.frombuffer(in_data, dtype="<i2")
+                if interleaved.size % self.channels:
+                    raise ValueError("WASAPI returned an incomplete interleaved audio frame")
+                frames = interleaved.reshape((-1, self.channels))
+                # Work in float32 so averaging multiple int16 channels cannot overflow.
+                mono = frames.astype(np.float32).mean(axis=1)
+                if self.rate != SAMPLE_RATE and mono.size:
+                    count = max(1, round(len(mono) * SAMPLE_RATE / self.rate))
+                    old_x = np.arange(len(mono), dtype=np.float64)
+                    new_x = np.arange(count, dtype=np.float64) * self.rate / SAMPLE_RATE
+                    mono = np.interp(new_x, old_x, mono)
+                pcm = np.clip(np.rint(mono), -32768, 32767).astype("<i2")
+
+                with self._lock:
+                    self._pending = np.concatenate((self._pending, pcm))
+                    while len(self._pending) >= FRAMES_PER_PACKET:
+                        block = self._pending[:FRAMES_PER_PACKET].tobytes()
+                        self._pending = self._pending[FRAMES_PER_PACKET:]
+                        try:
+                            self.queue.put_nowait(block)
+                        except queue.Full:
+                            try:
+                                self.queue.get_nowait()
+                            except queue.Empty:
+                                pass
+                            try:
+                                self.queue.put_nowait(block)
+                            except queue.Full:
+                                pass
+            except Exception as exc:
+                print(f"WASAPI audio conversion failed: {exc}")
+                return (None, self.pyaudio.paAbort)
+        return (None, self.pyaudio.paContinue)
 
     def start(self):
-        self.stream.start()
+        self.stream.start_stream()
 
     def close(self):
-        self.stream.stop()
-        self.stream.close()
+        if self.stream is not None:
+            try:
+                self.stream.stop_stream()
+            except Exception as exc:
+                print(f"WASAPI stream shutdown warning: {exc}")
+            try:
+                self.stream.close()
+            except Exception as exc:
+                print(f"WASAPI stream close warning: {exc}")
+            self.stream = None
+        try:
+            self.audio.terminate()
+        except Exception as exc:
+            print(f"PortAudio shutdown warning: {exc}")
 
 
 class WaveCueServer:
@@ -94,6 +184,7 @@ class WaveCueServer:
         self.server_name = server_name.replace("|", "_").replace("\r", " ").replace("\n", " ")
         self.registry = SubscriberRegistry(subscriber_timeout)
         self.stop_event = threading.Event()
+        self._close_lock = threading.Lock()
         self.capture = WasapiLoopback(device, channels)
         self.data_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.discovery_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
@@ -104,6 +195,7 @@ class WaveCueServer:
         self.discovery_socket.settimeout(0.5)
         self.data_socket.bind(("", DATA_PORT))
         self.threads = []
+        self._started = False
 
     def _discovery_loop(self):
         while not self.stop_event.is_set():
@@ -147,53 +239,90 @@ class WaveCueServer:
             sequence = (sequence + 1) & 0xFFFFFFFF
             sample_clock = (sample_clock + FRAMES_PER_PACKET) & 0xFFFFFFFF
 
-    def run(self):
-        self.capture.start()
-        self.threads = [threading.Thread(target=self._discovery_loop, daemon=True),
-                        threading.Thread(target=self._subscribe_loop, daemon=True),
-                        threading.Thread(target=self._audio_loop, daemon=True)]
-        for thread in self.threads:
-            thread.start()
-        print(f"WaveCue listening: discovery UDP {DISCOVERY_PORT}, audio UDP {DATA_PORT}; Ctrl+C to stop")
+    def start(self):
+        if self._started:
+            return
+        self._started = True
         try:
-            while any(thread.is_alive() for thread in self.threads):
+            self.capture.start()
+            self.threads = [threading.Thread(target=self._discovery_loop, daemon=True),
+                            threading.Thread(target=self._subscribe_loop, daemon=True),
+                            threading.Thread(target=self._audio_loop, daemon=True)]
+            for thread in self.threads:
+                thread.start()
+        except BaseException:
+            self.close()
+            raise
+        print(
+            f"WaveLink capturing {self.capture.device_name}; discovery UDP "
+            f"{DISCOVERY_PORT}, audio UDP {DATA_PORT}; Ctrl+C to stop"
+        )
+
+    def wait(self):
+        if not self._started:
+            self.start()
+        try:
+            while not self.stop_event.is_set() and any(thread.is_alive() for thread in self.threads):
                 time.sleep(0.5)
         except KeyboardInterrupt:
             pass
         finally:
             self.close()
 
-    def close(self):
-        if self.stop_event.is_set():
-            return
-        self.stop_event.set()
-        for sock in (self.discovery_socket, self.data_socket):
-            try:
-                sock.close()
-            except OSError:
-                pass
+    def run(self):
         try:
+            self.start()
+            self.wait()
+        finally:
+            self.close()
+
+    def close(self):
+        with self._close_lock:
+            if self.stop_event.is_set():
+                return
+            self.stop_event.set()
+            for sock in (self.discovery_socket, self.data_socket):
+                try:
+                    sock.close()
+                except OSError:
+                    pass
             self.capture.close()
-        except Exception as exc:
-            print(f"Audio stream shutdown warning: {exc}")
-        for thread in self.threads:
-            thread.join(timeout=1.5)
+            for thread in self.threads:
+                thread.join(timeout=1.5)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="WaveCue PC-to-iPod UDP audio server (Windows WASAPI loopback)")
-    parser.add_argument("--list-devices", action="store_true", help="list audio output devices and exit")
-    parser.add_argument("--device", type=int, help="sounddevice output device index for WASAPI loopback")
-    parser.add_argument("--channels", type=int, help="number of output channels to downmix (default: all)")
-    parser.add_argument("--name", default="WaveCue PC", help="server name advertised to clients")
-    parser.add_argument("--subscriber-timeout", type=float, default=30.0, help="expire idle subscribers in seconds")
+    import sys
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        from gui import launch_gui
+        launch_gui(sys.modules[__name__])
+        return 0
+    parser = argparse.ArgumentParser(
+        description="WaveLink PC-to-iPod UDP audio server (WASAPI loopback)"
+    )
+    parser.add_argument("--list-devices", action="store_true",
+                        help="list WASAPI output devices and exit")
+    parser.add_argument("--device", type=int,
+                        help="WASAPI output device index from --list-devices; default: default output")
+    parser.add_argument("--channels", type=int,
+                        help="number of loopback channels to capture before mono downmix")
+    parser.add_argument("--name", default="WaveCue PC",
+                        help="server name advertised to clients")
+    parser.add_argument("--subscriber-timeout", type=float, default=30.0,
+                        help="expire idle subscribers in seconds")
     args = parser.parse_args(argv)
     if args.list_devices:
-        list_devices()
+        try:
+            list_devices()
+        except RuntimeError as exc:
+            parser.error(str(exc))
         return 0
     try:
-        WaveCueServer(args.name, args.device, args.channels, args.subscriber_timeout).run()
-    except (OSError, RuntimeError, ValueError) as exc:
+        WaveCueServer(args.name, args.device, args.channels,
+                      args.subscriber_timeout).run()
+    except (OSError, RuntimeError, ValueError, LookupError) as exc:
         parser.error(str(exc))
     return 0
 
