@@ -25,6 +25,9 @@ static const uint8_t kAudioMagic[4] = { 'W', 'V', 'C', '1' };
 static const char kDiscoveryResponsePrefix[] = "WAVECUE_SERVER_V1|";
 
 @interface WaveLinkViewController ()
+@property(nonatomic, strong) UILabel *titleLabel;
+@property(nonatomic, strong) UIView *serverCard;
+- (void)applyAppearance;
 - (void)fillAudioBuffer:(AudioQueueBufferRef)buffer;
 - (void)appendPCMBytes:(const uint8_t *)bytes length:(size_t)length;
 - (BOOL)ensureAudioQueue;
@@ -85,35 +88,111 @@ static void WaveLinkAudioCallback(void *userData,
 {
     [super viewDidLoad];
     self.title = @"WaveLink";
-    self.view.backgroundColor = [UIColor colorWithRed:0.055 green:0.075 blue:0.12 alpha:1.0];
-    CGFloat width = self.view.bounds.size.width;
-    CGFloat height = self.view.bounds.size.height;
-    CGFloat margin = 22.0;
-    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.10, width-2*margin, 44)];
-    title.text = @"WaveLink"; title.textColor = [UIColor whiteColor];
-    title.font = [UIFont boldSystemFontOfSize:32.0]; title.textAlignment = NSTextAlignmentCenter;
-    [self.view addSubview:title];
-    _statusLabel = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.25, width-2*margin, 72)];
-    _statusLabel.text = @"Pronto para procurar o servidor na rede local.";
-    _statusLabel.textColor = [UIColor colorWithRed:0.72 green:0.82 blue:0.95 alpha:1.0];
-    _statusLabel.font = [UIFont systemFontOfSize:17.0]; _statusLabel.textAlignment = NSTextAlignmentCenter;
-    _statusLabel.numberOfLines = 0; [self.view addSubview:_statusLabel];
-    _serverLabel = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.43, width-2*margin, 66)];
-    _serverLabel.text = @"Nenhum servidor conectado"; _serverLabel.textColor = [UIColor whiteColor];
-    _serverLabel.font = [UIFont systemFontOfSize:16.0]; _serverLabel.textAlignment = NSTextAlignmentCenter;
-    _serverLabel.numberOfLines = 2; [self.view addSubview:_serverLabel];
+    self.view.opaque = YES;
+
+    self.titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    self.titleLabel.text = @"WaveLink";
+    self.titleLabel.font = [UIFont boldSystemFontOfSize:25.0];
+    self.titleLabel.adjustsFontSizeToFitWidth = YES;
+    [self.view addSubview:self.titleLabel];
+
+    _statusLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    _statusLabel.text = @"Pronto. Toque em Conectar para iniciar.";
+    _statusLabel.font = [UIFont systemFontOfSize:16.0];
+    _statusLabel.numberOfLines = 3;
+    [self.view addSubview:_statusLabel];
+
+    self.serverCard = [[UIView alloc] initWithFrame:CGRectZero];
+    self.serverCard.layer.cornerRadius = 8.0;
+    self.serverCard.layer.borderWidth = 0.5;
+    [self.view addSubview:self.serverCard];
+
+    _serverLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    _serverLabel.text = @"Nenhum servidor conectado";
+    _serverLabel.font = [UIFont systemFontOfSize:14.0];
+    _serverLabel.numberOfLines = 3;
+    [self.serverCard addSubview:_serverLabel];
+
     _toggleButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    _toggleButton.frame = CGRectMake(30, height*0.64, width-60, 54);
-    _toggleButton.backgroundColor = [UIColor colorWithRed:0.48 green:0.27 blue:0.85 alpha:1.0];
-    _toggleButton.layer.cornerRadius = 10.0; [_toggleButton setTitle:@"Conectar" forState:UIControlStateNormal];
+    [_toggleButton setTitle:@"Conectar" forState:UIControlStateNormal];
     [_toggleButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    _toggleButton.titleLabel.font = [UIFont boldSystemFontOfSize:18.0];
+    _toggleButton.titleLabel.font = [UIFont boldSystemFontOfSize:17.0];
+    _toggleButton.layer.cornerRadius = 8.0;
+    _toggleButton.clipsToBounds = YES;
     [_toggleButton addTarget:self action:@selector(togglePlayback) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:_toggleButton];
-    _hintLabel = [[UILabel alloc] initWithFrame:CGRectMake(margin, height*0.77, width-2*margin, height*0.13)];
-    _hintLabel.text = @"Configure o servidor na aba Ajustes. O áudio usa UDP e PCM mono 44,1 kHz.";
-    _hintLabel.textColor = [UIColor colorWithWhite:0.66 alpha:1.0]; _hintLabel.font = [UIFont systemFontOfSize:13.0];
-    _hintLabel.textAlignment = NSTextAlignmentCenter; _hintLabel.numberOfLines = 0; [self.view addSubview:_hintLabel];
+
+    _hintLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    _hintLabel.text = @"Descoberta automática ou IP manual em Ajustes. Áudio PCM mono, 44,1 kHz.";
+    _hintLabel.font = [UIFont systemFontOfSize:12.0];
+    _hintLabel.numberOfLines = 3;
+    [self.view addSubview:_hintLabel];
+    [self applyAppearance];
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+    [super viewWillAppear:animated];
+    [self applyAppearance];
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    CGFloat width = CGRectGetWidth(self.view.bounds);
+    CGFloat height = CGRectGetHeight(self.view.bounds);
+    if (width >= height) {
+        CGFloat margin = 22.0;
+        CGFloat rightX = width * 0.52;
+        CGFloat leftWidth = rightX - 2.0 * margin;
+        CGFloat rightWidth = width - rightX - margin;
+        self.titleLabel.frame = CGRectMake(margin, 16.0, leftWidth, 36.0);
+        _statusLabel.frame = CGRectMake(margin, 59.0, leftWidth, 86.0);
+        _hintLabel.frame = CGRectMake(margin, height - 58.0, leftWidth, 48.0);
+        self.serverCard.frame = CGRectMake(rightX, 42.0, rightWidth, 92.0);
+        _serverLabel.frame = CGRectMake(12.0, 8.0, rightWidth - 24.0, 76.0);
+        _toggleButton.frame = CGRectMake(rightX, 153.0, rightWidth, 50.0);
+        _statusLabel.textAlignment = NSTextAlignmentLeft;
+        _serverLabel.textAlignment = NSTextAlignmentLeft;
+        _hintLabel.textAlignment = NSTextAlignmentLeft;
+    } else {
+        CGFloat margin = 24.0;
+        CGFloat contentWidth = width - 2.0 * margin;
+        self.titleLabel.frame = CGRectMake(margin, 25.0, contentWidth, 38.0);
+        _statusLabel.frame = CGRectMake(margin + 4.0, 78.0, contentWidth - 8.0, 80.0);
+        self.serverCard.frame = CGRectMake(margin, 176.0, contentWidth, 78.0);
+        _serverLabel.frame = CGRectMake(12.0, 7.0, contentWidth - 24.0, 64.0);
+        _toggleButton.frame = CGRectMake(margin, 274.0, contentWidth, 50.0);
+        _hintLabel.frame = CGRectMake(margin + 5.0, 344.0, contentWidth - 10.0, 58.0);
+        self.titleLabel.textAlignment = NSTextAlignmentCenter;
+        _statusLabel.textAlignment = NSTextAlignmentCenter;
+        _serverLabel.textAlignment = NSTextAlignmentCenter;
+        _hintLabel.textAlignment = NSTextAlignmentCenter;
+    }
+}
+
+- (void)applyAppearance
+{
+    BOOL dark = [[NSUserDefaults standardUserDefaults] boolForKey:@"WaveLinkDarkModeEnabled"];
+    UIColor *background = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor colorWithWhite:0.97 alpha:1.0];
+    UIColor *card = dark ? [UIColor colorWithWhite:0.14 alpha:1.0] : [UIColor whiteColor];
+    UIColor *primary = dark ? [UIColor colorWithWhite:0.95 alpha:1.0] : [UIColor colorWithWhite:0.12 alpha:1.0];
+    UIColor *secondary = dark ? [UIColor colorWithWhite:0.72 alpha:1.0] : [UIColor colorWithWhite:0.35 alpha:1.0];
+    UIColor *border = dark ? [UIColor colorWithWhite:0.27 alpha:1.0] : [UIColor colorWithWhite:0.84 alpha:1.0];
+    UIColor *accent = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
+    self.view.backgroundColor = background;
+    self.titleLabel.textColor = primary;
+    _statusLabel.textColor = secondary;
+    self.serverCard.backgroundColor = card;
+    self.serverCard.layer.borderColor = border.CGColor;
+    _serverLabel.textColor = primary;
+    _toggleButton.backgroundColor = accent;
+    _hintLabel.textColor = secondary;
+    if (self.tabBarController != nil) {
+        self.tabBarController.tabBar.barTintColor = dark ? [UIColor colorWithWhite:0.10 alpha:1.0] : [UIColor whiteColor];
+        self.tabBarController.tabBar.tintColor = accent;
+        self.tabBarController.tabBar.translucent = NO;
+    }
 }
 
 - (BOOL)isStopping

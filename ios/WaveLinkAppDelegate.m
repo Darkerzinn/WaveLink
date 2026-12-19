@@ -10,11 +10,17 @@
     (void)application;
     (void)launchOptions;
 
+    BOOL dark = [[NSUserDefaults standardUserDefaults] boolForKey:@"WaveLinkDarkModeEnabled"];
+    UIColor *accent = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+    self.window.backgroundColor = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor colorWithWhite:0.97 alpha:1.0];
+
     UITabBarController *tabs = [[UITabBarController alloc] init];
-    tabs.tabBar.tintColor = [UIColor colorWithRed:0.72 green:0.53 blue:1.0 alpha:1.0];
-    tabs.tabBar.barTintColor = [UIColor colorWithRed:0.09 green:0.07 blue:0.14 alpha:1.0];
+    tabs.view.backgroundColor = self.window.backgroundColor;
+    tabs.tabBar.tintColor = accent;
+    tabs.tabBar.barTintColor = dark ? [UIColor colorWithWhite:0.10 alpha:1.0] : [UIColor whiteColor];
     tabs.tabBar.translucent = NO;
+    tabs.tabBar.opaque = YES;
 
     WaveLinkViewController *player = [[WaveLinkViewController alloc] init];
     player.tabBarItem = [[UITabBarItem alloc] initWithTitle:@"Reproduzir" image:nil tag:0];

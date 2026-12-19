@@ -1,127 +1,60 @@
-# WaveLink
+# WaveLink 1.0.0
 
-<p align="center">
-  <img src="docs/assets/wavelink_wavefield.png" alt="WaveLink — ondas de áudio abstratas em gradiente violeta" width="100%">
-</p>
+Áudio local entre computadores e dispositivos móveis, usando o protocolo WaveLink v1.
 
-<p align="center">
-  <a href="https://darkerzinn.github.io/WaveLink/">Site / Website</a> ·
-  <a href="https://darkerzinn.github.io/WaveLink/repo/">Fonte Cydia / Cydia source</a> ·
-  <a href="cydia://url/https://cydia.saurik.com/api/share#?source=https://darkerzinn.github.io/WaveLink/repo/">Adicionar no Cydia / Add to Cydia</a>
-</p>
-
-<p align="center"><strong>BETA · 0.1.0-4+debug · iPod touch 5 / ARMv7 · binário iOS 9.0+ · pacote Cydia iOS 9.3+</strong></p>
-
-> **Aviso de beta:** o pacote ARMv7 ainda não foi instalado/testado em um iPod físico. A captura WASAPI real no Windows também não foi testada; a reprodução de ponta a ponta continua pendente.
-
-[Português](#português) · [English](#english)
+- [Site / Website](https://darkerzinn.github.io/WaveLink/)
+- [Release do GitHub / GitHub release](https://github.com/Darkerzinn/WaveLink/releases/tag/v1.0.0)
+- [Fonte Cydia estável / Stable Cydia source](https://darkerzinn.github.io/WaveLink/repo-stable/)
+- [Feed beta preservado / Preserved beta feed](https://darkerzinn.github.io/WaveLink/repo/)
 
 ## Português
 
-### O que é
+### O que está incluído
 
-WaveLink é um protótipo independente de áudio em rede local: um servidor Python para Windows captura o áudio do PC e um cliente nativo Objective-C/UIKit/Core Audio o reproduz no iPod touch. O cliente tenta descobrir o servidor automaticamente e permite configurar IPv4 e porta UDP na aba **Ajustes**; com a descoberta habilitada, usa o IP manual como fallback quando o multicast não funciona na rede. **WaveLink usa um protocolo próprio; não é compatível com o SoundWire Server.**
+| Plataforma | Artefato | Requisito declarado | SHA-256 |
+|---|---|---|---|
+| Windows | `WaveLinkServerC-x64.exe` — servidor nativo C x64 com interface e bandeja do sistema | Windows x64 | `79e2607a559508065448dc615ed5791d3d4fda9dde44fcd4d762750e090082ba` |
+| Android | `WaveLink-Android-1.0.0.apk` — cliente nativo Java com descoberta, IP/porta manual, ajustes e áudio | Android 6.0 / API 23+ | `9c3ed668ecb1898dde907d19e3b9ed0c37aa88fb27442dc7d4f1f67864b06fa0` |
+| iOS legado | `org.wavelink.legacy_1.0.0_iphoneos-arm.deb` — cliente UIKit em tela cheia, ícone WaveLink e opção de modo escuro | iPod touch 5 / ARMv7; o pacote requer iOS 9.3+ | `e03e53bd21b26a80a7d2910ffd6a2f0cb66ff91049cfa303550b253bbe7bb049` |
 
-### Notas da beta 0.1.0-4+debug
+O mínimo declarado pelo executável iOS é iOS 9.0; a dependência Debian exige `firmware (>= 9.3)`. A interface iOS aceita retrato e paisagem e oculta a barra de status. O layout se adapta à tela; 1136 × 640 pixels é a resolução de referência solicitada.
 
-- Ajustes no layout nativo para a tela de 4 polegadas do iPod touch, com abas **Reproduzir/Ajustes**.
-- A aba Ajustes permite informar IPv4 e porta manualmente; a descoberta automática continua disponível e pode recorrer ao endereço salvo.
-- **Validação pendente:** ainda não foi testado em iPod físico nem com captura WASAPI real no Windows. A reprodução de ponta a ponta também precisa ser testada.
+### Instalação
 
-### Instalar pelo Cydia
+- **Windows:** baixe o EXE da seção Assets do release e execute em um PC Windows x64. O firewall pode pedir permissão de rede; PC e cliente precisam estar na mesma LAN.
+- **Android:** baixe o APK e instale no aparelho Android 6.0 ou superior. A instalação de um APK fora da loja pode exigir autorização do Android.
+- **Cydia:** em um dispositivo desbloqueado, adicione `https://darkerzinn.github.io/WaveLink/repo-stable/`, atualize as fontes e instale WaveLink 1.0.0. O feed beta existente em `/repo/` permanece separado.
 
-1. No iPod desbloqueado com Cydia, abra [Adicionar fonte no Cydia](cydia://url/https://cydia.saurik.com/api/share#?source=https://darkerzinn.github.io/WaveLink/repo/).
-2. Se preferir, adicione manualmente esta fonte: <https://darkerzinn.github.io/WaveLink/repo/>.
-3. Atualize as fontes, procure **WaveLink** e instale a versão beta **0.1.0-4+debug**.
+### Protocolo e segurança
 
-O site do projeto é <https://darkerzinn.github.io/WaveLink/>. O feed é um repositório APT plano (`./`) com `Packages`, `Packages.gz`, `Packages.bz2` e os pacotes beta ARMv7 anteriores e atuais.
+Descoberta multicast: `239.255.74.73:49770`; inscrição, controle e áudio: UDP/49771. O áudio é PCM mono, signed 16-bit little-endian, 44.1 kHz. A versão 1 do protocolo não inclui criptografia nem autenticação; use apenas em uma rede local confiável. Veja [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
-### Compatibilidade e estado
+### Validação
 
-- **Alvo:** iPod touch 5, ARMv7, iOS 9.3.5. O binário declara mínimo iOS 9.0; o pacote Debian exige `firmware (>= 9.3)`.
-- **Servidor:** Python no Windows, com captura WASAPI loopback; veja [`server/README.md`](server/README.md).
-- **Cliente:** Objective-C/UIKit, abas nativas **Reproduzir/Ajustes**, IPv4/porta persistentes, descoberta multicast com fallback manual e reprodução Core Audio; fluxo PCM mono 44,1 kHz por UDP.
-- **Validado nesta atualização:** compilação e link do cliente ARMv7; testes do servidor e verificações estáticas.
-- **Ainda pendente:** instalação no iPod físico, captura WASAPI real e teste audível de ponta a ponta.
-
-### Servidor Windows
-
-No Windows, executar `server.py` sem argumentos abre a interface Tkinter nativa. Ela permite escolher a saída WASAPI, iniciar/parar a captura e copiar o IPv4 local para informar na aba Ajustes do iPod. No PowerShell, a CLI continua disponível:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
-py server.py
-py server.py --list-devices
-py server.py --device 3 --name "WaveLink PC"
-```
-
-Use o índice WASAPI exibido por `--list-devices`; o firewall deve permitir UDP nas portas `49770` e `49771`. A captura física ainda precisa ser validada em Windows real.
-
-### Desenvolvimento e protocolo
-
-- [Contrato de rede WaveLink v1](docs/PROTOCOL.md)
-- [Estado do projeto](docs/STATUS.md)
-- [Matriz de testes](docs/TEST_MATRIX.md)
-- Testes do servidor: `cd server && python3 -m unittest discover -s . -p 'test_*.py' -v`
-- O alvo de dispositivo do Theos é `iphone:clang:16.5:9.0`, `armv7`; os pacotes beta estão em [`ios/packages/`](ios/packages/) e no feed [`docs/repo/`](docs/repo/).
-
-### Política de versões
-
-Toda atualização continuará identificada e distribuída como **beta** até que Carlos autorize explicitamente uma release estável. Nenhum build deve ser marcado como estável antes dessa autorização.
+Compilações e verificações de protocolo/assinatura passaram no ambiente de build. Os testes automatizados verificam propriedades delimitadas do binário e do protocolo; **não houve teste em iPod ou Android físico, nem teste de captura WASAPI em um PC Windows real, nem reprodução audível de ponta a ponta**. O teste de protocolo Windows passou com GCC e Wine, o que não valida hardware ou captura de áudio.
 
 ## English
 
-### About
+### Included
 
-WaveLink is an independent local-network audio prototype: a Python server captures Windows PC audio and a native Objective-C/UIKit/Core Audio client plays it on an iPod touch. The client first discovers the server automatically and also provides manual IPv4 and UDP-port fields in the native **Settings** tab; when discovery is enabled, it falls back to the saved manual address if multicast is blocked. **WaveLink uses its own protocol and is not compatible with SoundWire Server.**
+| Platform | Artifact | Declared requirement | SHA-256 |
+|---|---|---|---|
+| Windows | `WaveLinkServerC-x64.exe` — native C x64 server with a window and system tray | Windows x64 | `79e2607a559508065448dc615ed5791d3d4fda9dde44fcd4d762750e090082ba` |
+| Android | `WaveLink-Android-1.0.0.apk` — native Java client with discovery, manual IP/port, settings, and audio | Android 6.0 / API 23+ | `9c3ed668ecb1898dde907d19e3b9ed0c37aa88fb27442dc7d4f1f67864b06fa0` |
+| Legacy iOS | `org.wavelink.legacy_1.0.0_iphoneos-arm.deb` — fullscreen UIKit client, WaveLink icon, and dark-mode option | iPod touch 5 / ARMv7; package requires iOS 9.3+ | `e03e53bd21b26a80a7d2910ffd6a2f0cb66ff91049cfa303550b253bbe7bb049` |
 
-### Beta 0.1.0-4+debug release notes
+The iOS executable declares iOS 9.0 minimum; its Debian dependency requires `firmware (>= 9.3)`. The interface supports portrait and landscape and hides the status bar. Layout adapts to the display; 1136 × 640 pixels is the requested reference resolution.
 
-- Native layout updates for the iPod touch's 4-inch display, with **Play/Settings** tabs.
-- Settings accepts a manual IPv4 address and port; automatic discovery remains available and can fall back to the saved address.
-- **Testing still pending:** it has not been tested on a physical iPod or with real WASAPI capture on Windows. End-to-end playback still needs validation.
+### Install
 
-### Install from Cydia
+- **Windows:** download the EXE from the release Assets and run it on a Windows x64 PC. Windows Firewall may request network access; the PC and client must be on the same LAN.
+- **Android:** download and install the APK on Android 6.0 or newer. Android may require permission to install an APK from outside the store.
+- **Cydia:** on a jailbroken device, add `https://darkerzinn.github.io/WaveLink/repo-stable/`, refresh sources, and install WaveLink 1.0.0. The existing beta feed at `/repo/` remains separate.
 
-1. On a jailbroken iPod with Cydia, open [Add WaveLink to Cydia](cydia://url/https://cydia.saurik.com/api/share#?source=https://darkerzinn.github.io/WaveLink/repo/).
-2. Or add this source manually: <https://darkerzinn.github.io/WaveLink/repo/>.
-3. Refresh sources, search for **WaveLink**, and install beta **0.1.0-4+debug**.
+### Protocol and security
 
-The project website is <https://darkerzinn.github.io/WaveLink/>. Its flat APT feed (`./`) includes `Packages`, `Packages.gz`, `Packages.bz2`, and previous/current ARMv7 beta packages.
+Multicast discovery uses `239.255.74.73:49770`; subscription, control, and audio use UDP/49771. Audio is mono signed 16-bit little-endian PCM at 44.1 kHz. Protocol v1 provides no encryption or authentication; use only on a trusted local network. See [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
-### Compatibility and status
+### Validation
 
-- **Target:** iPod touch 5, ARMv7, iOS 9.3.5. The binary declares iOS 9.0 minimum; the Debian package requires `firmware (>= 9.3)`.
-- **Server:** Python on Windows with WASAPI loopback capture and a native Tkinter control panel; see [`server/README.md`](server/README.md).
-- **Client:** Objective-C/UIKit with native **Play/Settings** tabs, saved manual IPv4/port, multicast discovery with manual fallback, and Core Audio playback; mono 44.1 kHz PCM over UDP.
-- **Verified in this update:** ARMv7 client compilation/link, server tests, and static checks.
-- **Still to test:** installation on a physical iPod, real WASAPI capture, and end-to-end audible playback.
-
-### Windows server
-
-On Windows, running `server.py` without arguments opens the native Tkinter interface. It lets you select the WASAPI output, start/stop capture, and copy the local IPv4 address for the iPod Settings tab. The CLI remains available in PowerShell:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
-py server.py
-py server.py --list-devices
-py server.py --device 3 --name "WaveLink PC"
-```
-
-Use the WASAPI index shown by `--list-devices`; allow UDP ports `49770` and `49771` through the firewall. Real Windows capture still needs testing.
-
-### Development and protocol
-
-- [WaveLink v1 network contract](docs/PROTOCOL.md)
-- [Project status](docs/STATUS.md)
-- [Test matrix](docs/TEST_MATRIX.md)
-- Server tests: `cd server && python3 -m unittest discover -s . -p 'test_*.py' -v`
-- The Theos device target is `iphone:clang:16.5:9.0`, `armv7`; beta packages are archived in [`ios/packages/`](ios/packages/) and served from [`docs/repo/`](docs/repo/).
-
-### Release policy
-
-All updates remain **beta** until Carlos explicitly authorizes a stable release. Do not label any build stable before that authorization.
+Builds and protocol/signature checks passed in the build environment. Automated tests verify bounded binary and protocol properties; **the apps have not been tested on a physical iPod or Android device, WASAPI capture has not been tested on a real Windows PC, and audible end-to-end playback has not been validated**. The Windows protocol test passed under GCC and Wine; that does not validate hardware or audio capture.

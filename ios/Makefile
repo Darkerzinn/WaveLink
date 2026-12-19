@@ -12,7 +12,7 @@ WaveLink_FILES = main.m WaveLinkAppDelegate.m WaveLinkViewController.m WaveLinkS
 WaveLink_FRAMEWORKS = UIKit AudioToolbox AVFoundation
 WaveLink_CFLAGS = -fobjc-arc -fblocks -Wall -Wextra -F$(SYSROOT)/System/Library/Frameworks
 WaveLink_LDFLAGS = -F$(SYSROOT)/System/Library/Frameworks
-WaveLink_RESOURCE_FILES = Info.plist
+WaveLink_RESOURCE_FILES = Info.plist Resources/Icon.png Resources/Icon@2x.png Resources/Icon-60@2x.png Resources/Icon-60@3x.png Resources/Icon-40@2x.png Resources/Icon-29@2x.png Resources/Icon-76@2x.png
 WaveLink_INSTALL_PATH = /Applications
 
 include $(THEOS_MAKE_PATH)/application.mk

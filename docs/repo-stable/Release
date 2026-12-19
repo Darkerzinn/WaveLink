@@ -1,0 +1,12 @@
+Origin: WaveLink
+Label: WaveLink Stable
+Suite: stable
+Codename: stable
+Description: WaveLink stable release 1.0.0
+Architectures: iphoneos-arm
+Components: main
+X-Channel: stable
+SHA256:
+ 17d2f2c05d9ed04cd1b14f647f9049710668252d7eae4af51aa2c138567833a8        501 Packages
+ 7a681ef7d2ba62b2fd506e823e2792930d80fe39ec71ba682620ec20c0172360        362 Packages.gz
+ 5455f49f707211143aed75b346b6e62e74705c298c2f72451c5846d463e8a5e0        405 Packages.bz2
