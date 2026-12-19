@@ -1,0 +1,12 @@
+Origin: WaveLink
+Label: WaveLink Beta
+Suite: beta
+Codename: beta
+Description: WaveLink local beta repository (untested on physical device)
+Architectures: iphoneos-arm
+Components: main
+X-Channel: beta
+SHA256:
+ 65b94aed3b46e15184aafaa9575d55aa5b457a2830d3a68eac8ba7d82e51c97c      505 Packages
+ 21f48635e95d1edc99ec32f3fd6aee61f7392f2f10145a4cdef04d79e3e3bb8e      361 Packages.gz
+ 6ddb26e0a425f7076bb3758dd39b0d2e351eacec3e0f9c2c5db3db5b1e03d566      415 Packages.bz2

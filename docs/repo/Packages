@@ -1,0 +1,16 @@
+Package: org.wavelink.legacy
+Version: 0.1.0-3+debug
+Architecture: iphoneos-arm
+Maintainer: WaveLink Project
+Installed-Size: 96
+Depends: firmware (>= 9.3)
+Filename: ./org.wavelink.legacy_0.1.0-3+debug_iphoneos-arm.deb
+Size: 19932
+MD5sum: c04c7d8628006484fb2222133b9dde6d
+SHA1: 35ba9a3c968c4a42916a7db882b8e23cf789b780
+SHA256: 93ab4cafc74d7552a94fd6888164e25191caaf4537d2dfd1ca38fbc2f5a95d89
+Section: Multimedia
+Description: Native LAN audio receiver for legacy iOS
+Author: WaveLink Project
+Name: WaveLink
+

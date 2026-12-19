@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10091e">
+  <meta name="description" content="WaveLink — áudio local do PC Windows para iPod touch, com descoberta automática. Beta para iOS legado.">
+  <meta property="og:title" content="WaveLink — áudio local, em sintonia">
+  <meta property="og:description" content="Servidor Python no PC. Cliente nativo no iPod touch. Descoberta automática na rede local.">
+  <meta property="og:image" content="https://darkerzinn.github.io/WaveLink/assets/wavelink_wavefield.png">
+  <title>WaveLink — Som local, em sintonia</title>
+  <link rel="icon" type="image/png" href="repo/CydiaIcon.png">
+  <link rel="preload" href="assets/wavelink_wavefield.png" as="image">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <div class="preview-ribbon" id="previewRibbon" hidden>
+    <span class="preview-dot"></span>
+    <span data-i18n="previewBanner">Prévia local · publicação ainda não aprovada</span>
+  </div>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="#top" aria-label="WaveLink — início" data-i18n-aria="brandAria">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M8 14.3a17 17 0 0 1 24 0M12.4 19a10.8 10.8 0 0 1 15.2 0M16.9 23.8a4.4 4.4 0 0 1 6.2 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="20" cy="29.2" r="2.1" fill="currentColor"/>
+            <path d="M10 33v-2.8m6.7 2.8v-5m6.6 5v-8.2M30 33v-4.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">WaveLink</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal" data-i18n-aria="navAria">
+        <a href="#features" data-i18n="navFeatures">Recursos</a>
+        <a href="#install" data-i18n="navInstall">Instalação</a>
+        <a href="#beta" data-i18n="navBeta">Estado beta</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="language-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" data-language="pt" aria-label="Português" aria-pressed="true">PT</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-language="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
+        <a class="nav-cta" id="navCydia" href="#install">
+          <span data-i18n="navCta">Cydia</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero section-shell" id="top">
+      <div class="hero-copy">
+        <div class="release-pill"><span class="pulse"></span><span data-i18n="betaBadge">BETA · BUILD 0.1.0-3</span></div>
+        <p class="eyebrow" data-i18n="heroEyebrow">ÁUDIO LOCAL. DESCOBERTA AUTOMÁTICA.</p>
+        <h1>
+          <span data-i18n="heroTitleA">O som do seu PC,</span>
+          <span class="gradient-text" data-i18n="heroTitleB">no seu iPod.</span>
+        </h1>
+        <p class="hero-description" data-i18n="heroDescription">Um servidor Python no Windows transmite áudio pela rede local para um cliente nativo no iPod touch. Sem endereço IP para digitar: o WaveLink encontra o servidor automaticamente.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" id="heroCydia" href="#install">
+            <span data-i18n="heroCta">Adicionar fonte no Cydia</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="button button-quiet" href="#install" data-i18n="heroSecondary">Ver como instalar</a>
+        </div>
+        <div class="hero-specs">
+          <span><i class="spec-check" aria-hidden="true">✓</i><span data-i18n="specOne">iPod touch 5 · ARMv7</span></span>
+          <span><i class="spec-check" aria-hidden="true">✓</i><span data-i18n="specTwo">Pacote Cydia · iOS 9.3+</span></span>
+          <span><i class="spec-check" aria-hidden="true">✓</i><span data-i18n="specThree">Rede local · sem nuvem</span></span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-aura"></div>
+        <div class="visual-frame">
+          <img src="assets/wavelink_wavefield.png" width="1600" height="900" alt="Arte abstrata de ondas de áudio em gradiente violeta." data-i18n-alt="heroAlt">
+          <div class="visual-overlay-top"><span class="visual-live"><i></i><span data-i18n="visualLocal">REDE LOCAL</span></span><span class="visual-version">0.1.0-3</span></div>
+          <div class="visual-caption"><span data-i18n="visualCaption">PC WINDOWS <b>→</b> IPOD TOUCH</span><span class="visual-caption-line"></span></div>
+        </div>
+        <div class="floating-chip chip-discovery"><span class="chip-icon">⌁</span><span><b data-i18n="chipDiscoveryTitle">Auto descoberta</b><small data-i18n="chipDiscoveryText">Sem configurar IP</small></span></div>
+        <div class="floating-chip chip-native"><span class="chip-wave">▂▅▇</span><span><b data-i18n="chipNativeTitle">Cliente nativo</b><small data-i18n="chipNativeText">UIKit + Core Audio</small></span></div>
+      </div>
+      <div class="hero-bottomline"><span data-i18n="heroFoot">FEITO PARA A REDE LOCAL · PROTOCOLO WAVELINK</span><span class="bottomline-right">01 <i></i> 04</span></div>
+    </section>
+
+    <section class="signal-strip" aria-label="Resumo de recursos" data-i18n-aria="signalAria">
+      <div class="strip-inner">
+        <span><i class="strip-icon">⌁</i><span data-i18n="stripOne">Descoberta automática</span></span>
+        <span><i class="strip-icon">◉</i><span data-i18n="stripTwo">Áudio nativo no iPod</span></span>
+        <span><i class="strip-icon">⌂</i><span data-i18n="stripThree">Transmissão na rede local</span></span>
+        <span class="strip-beta"><i></i><span data-i18n="stripFour">Beta em desenvolvimento</span></span>
+      </div>
+    </section>
+
+    <section class="content-section section-shell" id="features">
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="featuresEyebrow">SIMPLES POR FORA. NATIVO POR DENTRO.</p>
+        <h2 data-i18n="featuresTitle">Seu PC toca. O iPod acompanha.</h2>
+        <p data-i18n="featuresIntro">O WaveLink conecta o servidor Python a um cliente feito para o hardware e a interface do iPod touch.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon icon-scan"><span></span><span></span><span></span></div>
+          <h3 data-i18n="featureOneTitle">Encontra sozinho</h3>
+          <p data-i18n="featureOneText">A descoberta multicast procura um servidor WaveLink na mesma rede. Sem IP manual ou serviço de nuvem.</p>
+          <span class="card-index">01 / DISCOVERY</span>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-python">Py</div>
+          <h3 data-i18n="featureTwoTitle">Servidor Python</h3>
+          <p data-i18n="featureTwoText">No Windows, o loopback WASAPI captura a saída do PC e envia PCM mono pela rede local.</p>
+          <span class="card-index">02 / WINDOWS</span>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-native"><span>▂</span><span>▅</span><span>▇</span><span>▃</span></div>
+          <h3 data-i18n="featureThreeTitle">Cliente nativo</h3>
+          <p data-i18n="featureThreeText">Objective-C, UIKit e Core Audio: sem WebView para reproduzir o áudio no iPod.</p>
+          <span class="card-index">03 / IOS LEGACY</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="install-section" id="install">
+      <div class="install-shell section-shell">
+        <div class="install-copy">
+          <p class="eyebrow" data-i18n="installEyebrow">COMECE PELO CYDIA</p>
+          <h2 data-i18n="installTitle">Instale pela fonte do WaveLink.</h2>
+          <p data-i18n="installIntro">Abra a fonte no Cydia pelo botão ou copie o endereço abaixo. Depois, atualize as fontes e procure WaveLink.</p>
+          <div class="source-copy-box">
+            <div><small data-i18n="sourceLabel">FONTE APT</small><code id="sourceUrl">https://darkerzinn.github.io/WaveLink/repo/</code></div>
+            <button id="copySource" type="button" data-i18n="copyButton">Copiar</button>
+          </div>
+          <p class="copy-feedback" id="copyFeedback" aria-live="polite"></p>
+          <a class="text-link" id="downloadDeb" href="repo/org.wavelink.legacy_0.1.0-3+debug_iphoneos-arm.deb" download>
+            <span data-i18n="downloadDeb">Baixar pacote .deb (opcional)</span><span aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <div class="install-steps">
+          <div class="steps-head"><span class="steps-label" data-i18n="stepsLabel">3 PASSOS · SEM IP MANUAL</span><span class="steps-orbit">◌</span></div>
+          <article class="step-item"><span class="step-number">01</span><div><h3 data-i18n="stepOneTitle">Adicione a fonte</h3><p data-i18n="stepOneText">Toque em “Adicionar no Cydia” neste site, usando o iPod.</p></div></article>
+          <article class="step-item"><span class="step-number">02</span><div><h3 data-i18n="stepTwoTitle">Instale o beta</h3><p data-i18n="stepTwoText">Atualize as fontes e instale WaveLink 0.1.0-3+debug.</p></div></article>
+          <article class="step-item"><span class="step-number">03</span><div><h3 data-i18n="stepThreeTitle">Conecte ao PC</h3><p data-i18n="stepThreeText">Inicie o servidor Python no Windows e toque em encontrar/reproduzir no iPod.</p></div></article>
+          <a class="button button-primary install-button" id="installCydia" href="#install"><span data-i18n="installButton">Adicionar no Cydia</span><span class="button-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="beta-section section-shell" id="beta">
+      <div class="beta-card">
+        <div class="beta-mark"><span>β</span></div>
+        <div class="beta-copy">
+          <p class="eyebrow" data-i18n="betaEyebrow">TRANSPARÊNCIA DE BETA</p>
+          <h2 data-i18n="betaTitle">Compilado para o dispositivo. Ainda falta testar no dispositivo.</h2>
+          <p data-i18n="betaText">O binário ARMv7 declara mínimo iOS 9.0; o pacote Cydia exige firmware 9.3 ou superior. Ainda não houve instalação física no iPod, captura WASAPI real ou teste de áudio de ponta a ponta.</p>
+          <div class="beta-tags"><span data-i18n="betaTagOne">✓ Mach-O ARMv7 verificado</span><span data-i18n="betaTagTwo">✓ Feed Cydia preparado</span><span class="beta-tag-pending" data-i18n="betaTagThree">○ Teste físico pendente</span></div>
+        </div>
+        <div class="beta-side"><span data-i18n="betaSideLabel">CANAL ATUAL</span><strong>BETA</strong><small>0.1.0-3+debug</small></div>
+      </div>
+      <div class="release-policy"><span class="policy-star">✦</span><p data-i18n="releasePolicy">Todas as próximas atualizações permanecem beta até Carlos autorizar explicitamente uma release estável.</p></div>
+    </section>
+
+    <section class="bottom-cta section-shell">
+      <div><p class="eyebrow" data-i18n="bottomEyebrow">SOM LOCAL. CONEXÃO DIRETA.</p><h2 data-i18n="bottomTitle">WaveLink está em beta.</h2><p data-i18n="bottomText">Um projeto independente para conectar PC e iPod touch pela rede local.</p></div>
+      <div class="bottom-actions"><a class="button button-primary" href="#install" id="bottomCydia"><span data-i18n="heroCta">Adicionar fonte no Cydia</span><span class="button-arrow" aria-hidden="true">↗</span></a><a class="button button-quiet" href="https://github.com/Darkerzinn/WaveLink" target="_blank" rel="noopener" data-i18n="githubLink">Ver repositório</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-shell section-shell">
+      <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">⌁</span><span class="brand-name">WaveLink</span></a>
+      <p data-i18n="footerText">Projeto beta independente · iPod touch 5 · iOS legado</p>
+      <div class="footer-links"><a href="https://github.com/Darkerzinn/WaveLink" target="_blank" rel="noopener" data-i18n="githubLink">Repositório</a><a href="https://github.com/Darkerzinn/WaveLink/blob/main/docs/PROTOCOL.md" target="_blank" rel="noopener" data-i18n="protocolLink">Protocolo</a><span>© <span id="year"></span> WaveLink</span></div>
+    </div>
+  </footer>
+</body>
+</html>

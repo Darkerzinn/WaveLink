@@ -1,0 +1,9 @@
+Package: org.wavelink.legacy
+Name: WaveLink
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Native LAN audio receiver for legacy iOS
+Maintainer: WaveLink Project
+Author: WaveLink Project
+Section: Multimedia
+Depends: firmware (>= 9.3)

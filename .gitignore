@@ -1,0 +1,9 @@
+server/.venv/
+server/__pycache__/
+*.py[cod]
+design/previews/
+ios/.theos/
+*.deb
+!ios/packages/*.deb
+!docs/repo/*.deb
+*.ipa
