@@ -5,7 +5,7 @@ Esta é uma versão beta separada da release estável 1.0.0. A versão estável 
 ## Downloads e instalação
 
 - **Android 4.0–16 (API 14–36):** APK `WaveLink-Android-1.1.0-beta.1.apk` nos assets do [prerelease do GitHub](https://github.com/Darkerzinn/WaveLink/releases/tag/v1.1.0-beta.1).
-- **iPod touch 5 / iOS legado:** pacote ARMv7 `org.wavelink.legacy_1.1.0~beta1_iphoneos-arm.deb`, nos assets do prerelease e na [fonte beta do Cydia](https://darkerzinn.github.io/WaveLink/repo/).
+- **iPod touch 5 / iOS legado:** asset ARMv7 `WaveLink-iOS-1.1.0-beta.1.deb` no prerelease do GitHub; no feed Cydia, o pacote aparece como `org.wavelink.legacy_1.1.0~beta1_iphoneos-arm.deb`, na [fonte beta](https://darkerzinn.github.io/WaveLink/repo/).
 - Os arquivos distribuídos estão listados em `SHA256SUMS.txt` nos assets do prerelease.
 
 **Android exige instalação limpa:** esta beta usa um novo certificado de assinatura e não pode atualizar por cima da 1.0.0. Desinstale WaveLink 1.0.0 antes de instalar a beta; desinstalar remove os dados locais do app. O canal estável continua separado.
