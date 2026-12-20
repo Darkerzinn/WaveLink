@@ -26,6 +26,7 @@ static const char kDiscoveryResponsePrefix[] = "WAVECUE_SERVER_V1|";
 
 @interface WaveLinkViewController ()
 @property(nonatomic, strong) UILabel *titleLabel;
+@property(nonatomic, strong) UIImageView *appIconView;
 @property(nonatomic, strong) UIView *serverCard;
 - (void)applyAppearance;
 - (void)fillAudioBuffer:(AudioQueueBufferRef)buffer;
@@ -96,6 +97,14 @@ static void WaveLinkAudioCallback(void *userData,
     self.titleLabel.adjustsFontSizeToFitWidth = YES;
     [self.view addSubview:self.titleLabel];
 
+    self.appIconView = [[UIImageView alloc] initWithFrame:CGRectZero];
+    self.appIconView.image = [UIImage imageNamed:@"Icon-60"];
+    self.appIconView.contentMode = UIViewContentModeScaleAspectFit;
+    self.appIconView.layer.cornerRadius = 7.0;
+    self.appIconView.clipsToBounds = YES;
+    self.appIconView.accessibilityLabel = @"WaveLink";
+    [self.view addSubview:self.appIconView];
+
     _statusLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     _statusLabel.text = @"Pronto. Toque em Conectar para iniciar.";
     _statusLabel.font = [UIFont systemFontOfSize:16.0];
@@ -146,7 +155,9 @@ static void WaveLinkAudioCallback(void *userData,
         CGFloat rightX = width * 0.52;
         CGFloat leftWidth = rightX - 2.0 * margin;
         CGFloat rightWidth = width - rightX - margin;
-        self.titleLabel.frame = CGRectMake(margin, 16.0, leftWidth, 36.0);
+        self.appIconView.hidden = NO;
+        self.appIconView.frame = CGRectMake(margin, 17.0, 34.0, 34.0);
+        self.titleLabel.frame = CGRectMake(margin + 46.0, 16.0, leftWidth - 46.0, 36.0);
         _statusLabel.frame = CGRectMake(margin, 59.0, leftWidth, 86.0);
         _hintLabel.frame = CGRectMake(margin, height - 58.0, leftWidth, 48.0);
         self.serverCard.frame = CGRectMake(rightX, 42.0, rightWidth, 92.0);
@@ -158,6 +169,7 @@ static void WaveLinkAudioCallback(void *userData,
     } else {
         CGFloat margin = 24.0;
         CGFloat contentWidth = width - 2.0 * margin;
+        self.appIconView.hidden = YES;
         self.titleLabel.frame = CGRectMake(margin, 25.0, contentWidth, 38.0);
         _statusLabel.frame = CGRectMake(margin + 4.0, 78.0, contentWidth - 8.0, 80.0);
         self.serverCard.frame = CGRectMake(margin, 176.0, contentWidth, 78.0);
@@ -174,13 +186,14 @@ static void WaveLinkAudioCallback(void *userData,
 - (void)applyAppearance
 {
     BOOL dark = [[NSUserDefaults standardUserDefaults] boolForKey:@"WaveLinkDarkModeEnabled"];
-    UIColor *background = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor colorWithWhite:0.97 alpha:1.0];
-    UIColor *card = dark ? [UIColor colorWithWhite:0.14 alpha:1.0] : [UIColor whiteColor];
+    UIColor *background = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor whiteColor];
+    UIColor *card = dark ? [UIColor colorWithWhite:0.14 alpha:1.0] : [UIColor colorWithWhite:0.98 alpha:1.0];
     UIColor *primary = dark ? [UIColor colorWithWhite:0.95 alpha:1.0] : [UIColor colorWithWhite:0.12 alpha:1.0];
     UIColor *secondary = dark ? [UIColor colorWithWhite:0.72 alpha:1.0] : [UIColor colorWithWhite:0.35 alpha:1.0];
-    UIColor *border = dark ? [UIColor colorWithWhite:0.27 alpha:1.0] : [UIColor colorWithWhite:0.84 alpha:1.0];
-    UIColor *accent = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
+    UIColor *border = dark ? [UIColor colorWithWhite:0.27 alpha:1.0] : [UIColor colorWithWhite:0.86 alpha:1.0];
+    UIColor *accent = [UIColor colorWithWhite:0.20 alpha:1.0];
     self.view.backgroundColor = background;
+    self.view.tintColor = accent;
     self.titleLabel.textColor = primary;
     _statusLabel.textColor = secondary;
     self.serverCard.backgroundColor = card;

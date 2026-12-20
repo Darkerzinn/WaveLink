@@ -30,3 +30,19 @@ Description: Native LAN audio receiver for legacy iOS
 Author: WaveLink Project
 Name: WaveLink
 
+Package: org.wavelink.legacy
+Version: 1.1.0~beta1
+Architecture: iphoneos-arm
+Maintainer: WaveLink Project
+Installed-Size: 212
+Depends: firmware (>= 9.3)
+Filename: ./org.wavelink.legacy_1.1.0~beta1_iphoneos-arm.deb
+Size: 118036
+MD5sum: 41be1385877202f6f38a059dca2804eb
+SHA1: 724bc909464f6047a71961b81a19736c52124e90
+SHA256: ef1354ed3fc7d55043125911844e50f7b92259bd8000b50448e96db09b4efb6e
+Section: Multimedia
+Description: Native LAN audio receiver for legacy iOS
+Author: WaveLink Project
+Name: WaveLink
+

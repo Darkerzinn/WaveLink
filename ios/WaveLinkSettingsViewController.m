@@ -178,7 +178,7 @@
 - (void)applyAppearance
 {
     BOOL dark = [[NSUserDefaults standardUserDefaults] boolForKey:@"WaveLinkDarkModeEnabled"];
-    UIColor *background = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor colorWithWhite:0.97 alpha:1.0];
+    UIColor *background = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor whiteColor];
     UIColor *primary = dark ? [UIColor colorWithWhite:0.95 alpha:1.0] : [UIColor colorWithWhite:0.12 alpha:1.0];
     UIColor *secondary = dark ? [UIColor colorWithWhite:0.72 alpha:1.0] : [UIColor colorWithWhite:0.38 alpha:1.0];
     UIColor *fieldBackground = dark ? [UIColor colorWithWhite:0.17 alpha:1.0] : [UIColor whiteColor];
@@ -196,12 +196,14 @@
     self.portField.textColor = primary;
     self.ipField.keyboardAppearance = dark ? UIKeyboardAppearanceDark : UIKeyboardAppearanceLight;
     self.portField.keyboardAppearance = dark ? UIKeyboardAppearanceDark : UIKeyboardAppearanceLight;
-    self.discoverySwitch.onTintColor = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
-    self.darkModeSwitch.onTintColor = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
-    self.saveButton.backgroundColor = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
+    UIColor *monochromeAccent = [UIColor colorWithWhite:0.22 alpha:1.0];
+    self.view.tintColor = monochromeAccent;
+    self.discoverySwitch.onTintColor = monochromeAccent;
+    self.darkModeSwitch.onTintColor = monochromeAccent;
+    self.saveButton.backgroundColor = monochromeAccent;
     if (self.tabBarController != nil) {
         self.tabBarController.tabBar.barTintColor = dark ? [UIColor colorWithWhite:0.10 alpha:1.0] : [UIColor whiteColor];
-        self.tabBarController.tabBar.tintColor = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
+        self.tabBarController.tabBar.tintColor = monochromeAccent;
         self.tabBarController.tabBar.translucent = NO;
     }
 }

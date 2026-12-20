@@ -11,9 +11,10 @@
     (void)launchOptions;
 
     BOOL dark = [[NSUserDefaults standardUserDefaults] boolForKey:@"WaveLinkDarkModeEnabled"];
-    UIColor *accent = [UIColor colorWithRed:0.0 green:0.45 blue:0.91 alpha:1.0];
+    UIColor *accent = [UIColor colorWithWhite:0.20 alpha:1.0];
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
-    self.window.backgroundColor = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor colorWithWhite:0.97 alpha:1.0];
+    self.window.backgroundColor = dark ? [UIColor colorWithWhite:0.08 alpha:1.0] : [UIColor whiteColor];
+    self.window.tintColor = accent;
 
     UITabBarController *tabs = [[UITabBarController alloc] init];
     tabs.view.backgroundColor = self.window.backgroundColor;
